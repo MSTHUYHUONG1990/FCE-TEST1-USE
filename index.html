@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FCE Listening Quiz</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(135deg,#74ebd5,#ACB6E5);
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-top:20px;
+}
+h1,h2{text-align:center;}
+input,button{
+    padding:10px;
+    margin:5px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+button{
+    background:#0984e3;
+    color:white;
+    cursor:pointer;
+}
+button:hover{background:#076bb5;}
+.question{margin:15px 0;}
+.correct{color:green;}
+.wrong{color:red;}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+@media(max-width:600px){
+    .container{padding:10px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="start">
+<h1>FCE LISTENING QUIZ</h1>
+<input id="name" placeholder="Nhập họ tên"><br>
+<input id="class" placeholder="Nhập lớp"><br>
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quiz" style="display:none">
+<h2>Làm bài</h2>
+<div id="questions"></div>
+<button onclick="submitQuiz()">Nộp bài</button>
+</div>
+
+<div class="container" id="result" style="display:none">
+<h2>Kết quả</h2>
+<div id="score"></div>
+<div id="detail"></div>
+<button onclick="location.reload()">Làm lại</button>
+<button onclick="clearData()">Xóa bảng</button>
+
+<h3>Bảng tổng hợp</h3>
+<table id="table">
+<tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th></tr>
+</table>
+</div>
+
+<script>
+
+// Danh sách từ + nghĩa
+const vocab = [
+["prehistoric","tiền sử"],["Chauvet cave","hang Chauvet"],["artwork","tác phẩm nghệ thuật"],
+["painted","được vẽ"],["period","thời kỳ"],["create","tạo ra"],["rock art","nghệ thuật đá"],
+["located","nằm ở"],["inaccessible","khó tiếp cận"],["underground","dưới lòng đất"],
+["impressive","ấn tượng"],["rival","đối thủ"],["composition","bố cục"],
+["scientist","nhà khoa học"],["symbol","biểu tượng"],["insignificant","không quan trọng"],
+["represent","đại diện"],["humankind","nhân loại"],["development","sự phát triển"],
+["writing","chữ viết"],["cause","gây ra"],["rethink","xem xét lại"],
+["communication","giao tiếp"],["discover","khám phá"],["ancient","cổ đại"],
+["depict","miêu tả"],["remarkable","đáng chú ý"],["symbolize","tượng trưng"],
+["estimate","ước tính"],["archaeologist","nhà khảo cổ"],["artifact","hiện vật"],
+["preserve","bảo tồn"],["research","nghiên cứu"],["analysis","phân tích"],
+["evidence","bằng chứng"],["origin","nguồn gốc"],["theory","lý thuyết"],
+["interpretation","cách hiểu"],["intention","ý định"],["humanity","nhân loại"],
+["progress","tiến bộ"],["culture","văn hóa"],["home to","là nơi sinh sống"],
+["population","dân số"],["grey seal","hải cẩu xám"],["boat trip","chuyến đi thuyền"],
+["sightseeing tour","tour tham quan"],["sandbank","bãi cát"],["regularly","thường xuyên"],
+["get close to","đến gần"],["understand","hiểu"],["way of life","lối sống"],
+["underwater","dưới nước"],["equipped with","được trang bị"],["wetsuit","đồ lặn"],
+["snorkel","ống thở"],["inquisitive","tò mò"],["creature","sinh vật"],
+["swim past","bơi ngang qua"],["work out","giải quyết"],["appear shy","trông nhút nhát"],
+["get used to","quen với"],["play around","chơi đùa"],["young pup","con non"],
+["make contact","tiếp xúc"],["diver","thợ lặn"],["curiosity","sự tò mò"],
+["thrilling","hồi hộp"],["experience","trải nghiệm"],["offering","dịch vụ cung cấp"],
+["trip","chuyến đi"],["chance","cơ hội"],["expert","chuyên gia"],
+["puzzle","câu đố"],["fit","khỏe mạnh"],["healthy","khỏe mạnh"],
+["gain","đạt được"],["satisfaction","sự hài lòng"],["difficult problem","vấn đề khó"],
+["workout","luyện tập"],["process","quá trình"],["handheld","cầm tay"],
+["available","có sẵn"],["successful","thành công"],["solution","giải pháp"],
+["proof","bằng chứng"],["improvement","cải thiện"],["power","sức mạnh"],
+["false impression","ấn tượng sai"],["argue","tranh luận"],["task","nhiệm vụ"],
+["repeated","lặp lại"],["performance","hiệu suất"],["naturally","một cách tự nhiên"],
+["obviously","rõ ràng"],["uncertain","không chắc"],["boost","tăng"],
+["brainpower","trí não"]
+];
+
+// tạo 98 câu
+let full=[];
+for(let i=0;i<98;i++){
+    full.push(vocab[i % vocab.length]);
+}
+
+let quizData=[];
+
+function startQuiz(){
+    let name=document.getElementById("name").value;
+    let cls=document.getElementById("class").value;
+    if(!name||!cls){alert("Nhập đủ thông tin");return;}
+
+    localStorage.setItem("name",name);
+    localStorage.setItem("class",cls);
+
+    document.getElementById("start").style.display="none";
+    document.getElementById("quiz").style.display="block";
+
+    loadQuestions();
+}
+
+function loadQuestions(){
+    let html="";
+    quizData=[];
+
+    for(let i=0;i<98;i++){
+        let correct=full[i];
+        let options=[correct[1]];
+
+        while(options.length<4){
+            let rand=full[Math.floor(Math.random()*full.length)][1];
+            if(!options.includes(rand)) options.push(rand);
+        }
+
+        options.sort(()=>Math.random()-0.5);
+
+        quizData.push({q:correct[0],a:correct[1],opts:options});
+
+        html+=`<div class="question">
+        <b>${i+1}. ${correct[0]}</b><br>`;
+
+        options.forEach(opt=>{
+            html+=`<label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label><br>`;
+        });
+
+        html+=`</div>`;
+    }
+
+    document.getElementById("questions").innerHTML=html;
+}
+
+function submitQuiz(){
+    let correct=0, detail="";
+
+    quizData.forEach((q,i)=>{
+        let ans=document.querySelector(`input[name=q${i}]:checked`);
+        if(ans && ans.value===q.a){
+            correct++;
+            detail+=`<div class="correct">Câu ${i+1}: Đúng</div>`;
+        }else{
+            detail+=`<div class="wrong">Câu ${i+1}: Sai (Đáp án: ${q.a})</div>`;
+        }
+    });
+
+    let score=(correct/98*10).toFixed(2);
+
+    document.getElementById("quiz").style.display="none";
+    document.getElementById("result").style.display="block";
+
+    document.getElementById("score").innerHTML=
+    `<b>Đúng:</b> ${correct}/98 | <b>Điểm:</b> ${score}`;
+
+    document.getElementById("detail").innerHTML=detail;
+
+    saveResult(correct,score);
+    loadTable();
+}
+
+function saveResult(correct,score){
+    let data=JSON.parse(localStorage.getItem("results")||"[]");
+
+    data.push({
+        name:localStorage.getItem("name"),
+        class:localStorage.getItem("class"),
+        correct,score,
+        time:new Date().toLocaleString()
+    });
+
+    localStorage.setItem("results",JSON.stringify(data));
+}
+
+function loadTable(){
+    let data=JSON.parse(localStorage.getItem("results")||"[]");
+    let table=document.getElementById("table");
+
+    data.forEach((r,i)=>{
+        let row=table.insertRow();
+        row.innerHTML=`<td>${i+1}</td><td>${r.name}</td><td>${r.class}</td>
+        <td>${r.correct}</td><td>${r.score}</td><td>${r.time}</td>`;
+    });
+}
+
+function clearData(){
+    localStorage.removeItem("results");
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
